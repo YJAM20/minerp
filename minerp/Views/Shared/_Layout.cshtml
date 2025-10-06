@@ -1,0 +1,40 @@
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    var tokens = Antiforgery.GetAndStoreTokens(Context);
+    string csrf = tokens.RequestToken!;
+    string cspNonce = "__CSP_NONCE__"; // middleware injects/rewrites; if not, serve scripts with nonce manually
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - MiniERP</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header role="banner" class="site-header">
+        <nav aria-label="Primary" class="nav">
+            <a class="brand" asp-controller="Home" asp-action="Index">MiniERP</a>
+            <ul class="nav-list">
+                <li><a asp-controller="Products" asp-action="Index">Products</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main role="main" class="container">
+        @RenderBody()
+    </main>
+
+    <footer role="contentinfo" class="footer">
+        <p>&copy; @DateTime.UtcNow.Year MiniERP</p>
+    </footer>
+
+    <script nonce="@cspNonce">window.__CSRF__="@csrf";</script>
+    <script src="~/js/site.js" asp-append-version="true" nonce="@cspNonce"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

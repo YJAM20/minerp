@@ -1,0 +1,18 @@
+{
+  "version": "3.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "bootswatch@5.3.8",
+      "destination": "wwwroot/bootswatch/",
+      "files": [
+        "cyborg/bootstrap.css",
+        "cyborg/bootstrap.min.css",
+        "cyborg/bootstrap.min.css.map",
+        "cyborg/bootstrap.rtl.css",
+        "cyborg/bootstrap.rtl.min.css",
+        "cyborg/bootstrap.rtl.min.css.map"
+      ]
+    }
+  ]
+}

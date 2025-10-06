@@ -1,0 +1,115 @@
+﻿@model MiniERP.Controllers.AttendanceViewModel
+
+@{
+    ViewData["Title"] = "Attendance";
+}
+
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Daily Attendance</h4>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <h5>Today: @DateTime.Today.ToString("dddd, MMMM dd, yyyy")</h5>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Check In</h6>
+                                @if (Model.HasCheckedIn)
+                                {
+                                    <p class="text-success fw-bold">@Model.CheckInTime?.ToString("hh:mm:ss tt")</p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">Not checked in</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Check Out</h6>
+                                @if (Model.HasCheckedOut)
+                                {
+                                    <p class="text-success fw-bold">@Model.CheckOutTime?.ToString("hh:mm:ss tt")</p>
+                                }
+                                else
+                                {
+                                    <p class="text-muted">Not checked out</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    @if (!Model.HasCheckedIn)
+                    {
+                        <button id="checkInBtn" class="btn btn-success btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Check In
+                        </button>
+                    }
+                    else if (!Model.HasCheckedOut)
+                    {
+                        <button id="checkOutBtn" class="btn btn-warning btn-lg">
+                            <i class="bi bi-box-arrow-right"></i> Check Out
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-lg" disabled>
+                            <i class="bi bi-check-circle"></i> Attendance Complete
+                        </button>
+                    }
+                </div>
+
+                <div id="statusMessage" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#checkInBtn').click(function() {
+                $.post('@Url.Action("CheckIn", "Employees")')
+                    .done(function(data) {
+                        if (data.success) {
+                            $('#statusMessage').html('<div class="alert alert-success">' + data.message + '</div>');
+                            $('#checkInBtn').hide();
+                            $('#checkOutBtn').show();
+                            location.reload();
+                        } else {
+                            $('#statusMessage').html('<div class="alert alert-danger">' + data.message + '</div>');
+                        }
+                    })
+                    .fail(function() {
+                        $('#statusMessage').html('<div class="alert alert-danger">Error occurred while checking in.</div>');
+                    });
+            });
+
+            $('#checkOutBtn').click(function() {
+                $.post('@Url.Action("CheckOut", "Employees")')
+                    .done(function(data) {
+                        if (data.success) {
+                            $('#statusMessage').html('<div class="alert alert-success">' + data.message + '</div>');
+                            $('#checkOutBtn').hide();
+                            location.reload();
+                        } else {
+                            $('#statusMessage').html('<div class="alert alert-danger">' + data.message + '</div>');
+                        }
+                    })
+                    .fail(function() {
+                        $('#statusMessage').html('<div class="alert alert-danger">Error occurred while checking out.</div>');
+                    });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,198 @@
+﻿@model MiniERP.ViewModels.SaleCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Sale";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title">Create New Sale</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" id="saleForm">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="CustomerId" class="control-label"></label>
+                                <select asp-for="CustomerId" class="form-control" asp-items="ViewBag.Customers">
+                                    <option value="">Select Customer</option>
+                                </select>
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="SaleDate" class="control-label"></label>
+                                <input asp-for="SaleDate" class="form-control" type="date" />
+                                <span asp-validation-for="SaleDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Notes" class="control-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <hr />
+                    <h5>Sale Items</h5>
+
+                    <div id="itemsContainer">
+                        @for (var i = 0; i < Model.Items.Count; i++)
+                        {
+                            <div class="item-row row mb-2">
+                                <div class="col-md-4">
+                                    <select asp-for="Items[i].ProductId" class="form-control product-select" 
+                                            asp-items="ViewBag.Products" onchange="updateProductPrice(this)">
+                                        <option value="">Select Product</option>
+                                    </select>
+                                    <span asp-validation-for="Items[i].ProductId" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-2">
+                                    <input asp-for="Items[i].Quantity" class="form-control quantity" type="number" min="1" 
+                                           onchange="calculateLineTotal(this)" placeholder="Qty" />
+                                    <span asp-validation-for="Items[i].Quantity" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-2">
+                                    <input asp-for="Items[i].UnitPrice" class="form-control unit-price" type="number" step="0.01" 
+                                           onchange="calculateLineTotal(this)" placeholder="Price" />
+                                    <span asp-validation-for="Items[i].UnitPrice" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-2">
+                                    <input asp-for="Items[i].Discount" class="form-control discount" type="number" step="0.01" 
+                                           onchange="calculateLineTotal(this)" placeholder="Discount" />
+                                    <span asp-validation-for="Items[i].Discount" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-1">
+                                    <input class="form-control line-total" readonly placeholder="Total" />
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="button" class="btn btn-danger btn-sm remove-item" onclick="removeItem(this)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="addItem()">
+                        <i class="bi bi-plus"></i> Add Item
+                    </button>
+
+                    <hr />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">Total Amount:</label>
+                                <input id="totalAmount" class="form-control" readonly value="0.00" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Create Sale
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        function addItem() {
+            $.post('@Url.Action("AddItem", "Sales")', $('#saleForm').serialize())
+                .done(function(data) {
+                    $('#itemsContainer').html(data);
+                    recalculateTotal();
+                })
+                .fail(function() {
+                    alert('Error adding item.');
+                });
+        }
+
+        function removeItem(button) {
+            var index = $(button).closest('.item-row').index();
+
+            // Create form data with index
+            var formData = $('#saleForm').serializeArray();
+            formData.push({ name: 'index', value: index });
+
+            $.post('@Url.Action("RemoveItem", "Sales")', formData)
+                .done(function(data) {
+                    $('#itemsContainer').html(data);
+                    recalculateTotal();
+                })
+                .fail(function() {
+                    alert('Error removing item.');
+                });
+        }
+
+        function updateProductPrice(select) {
+            var productId = $(select).val();
+            if (productId) {
+                $.get('@Url.Action("GetProductPrice", "Sales")', { productId: productId })
+                    .done(function(data) {
+                        if (data.success) {
+                            var row = $(select).closest('.item-row');
+                            row.find('.unit-price').val(data.price);
+                            row.find('.quantity').attr('max', data.stock);
+                            calculateLineTotal(select);
+                        }
+                    })
+                    .fail(function() {
+                        alert('Error getting product price.');
+                    });
+            }
+        }
+
+        function calculateLineTotal(input) {
+            var row = $(input).closest('.item-row');
+            var quantity = parseInt(row.find('.quantity').val()) || 0;
+            var unitPrice = parseFloat(row.find('.unit-price').val()) || 0;
+            var discount = parseFloat(row.find('.discount').val()) || 0;
+
+            var lineTotal = (quantity * unitPrice) - discount;
+            row.find('.line-total').val(lineTotal.toFixed(2));
+
+            recalculateTotal();
+        }
+
+        function recalculateTotal() {
+            var total = 0;
+            $('.line-total').each(function() {
+                total += parseFloat($(this).val()) || 0;
+            });
+
+            $('#totalAmount').val(total.toFixed(2));
+        }
+
+        $(document).ready(function() {
+            // Initialize total calculation
+            recalculateTotal();
+
+            // Set up event handlers
+            $(document).on('change', '.product-select', function() {
+                updateProductPrice(this);
+            });
+
+            $(document).on('input', '.quantity, .unit-price, .discount', function() {
+                calculateLineTotal(this);
+            });
+        });
+    </script>
+}

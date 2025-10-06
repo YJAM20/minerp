@@ -1,0 +1,56 @@
+@model MiniERP.ViewModels.ProductCreateVm
+@{
+    ViewData["Title"] = "Create Product";
+}
+
+<h1>Create Product</h1>
+
+<form asp-action="Create" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+    <div class="form-field">
+        <label asp-for="Code"></label>
+        <input asp-for="Code" aria-describedby="code-help" />
+        <small id="code-help">Unique product code.</small>
+        <span asp-validation-for="Code" class="error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" />
+        <span asp-validation-for="Name" class="error"></span>
+    </div>
+
+    <div class="form-field">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="3"></textarea>
+        <span asp-validation-for="Description" class="error"></span>
+    </div>
+
+    <div class="form-row">
+        <div class="form-field">
+            <label asp-for="Price"></label>
+            <input asp-for="Price" />
+            <span asp-validation-for="Price" class="error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Cost"></label>
+            <input asp-for="Cost" />
+            <span asp-validation-for="Cost" class="error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="InitialStock"></label>
+            <input asp-for="InitialStock" />
+            <span asp-validation-for="InitialStock" class="error"></span>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn" type="submit">Create</button>
+        <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

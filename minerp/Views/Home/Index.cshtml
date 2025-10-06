@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="py-4">
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    <i class="bi bi-house"></i> Welcome to MiniERP
+                </div>
+                <div class="card-body bg-dark">
+                    @if (User?.Identity?.IsAuthenticated ?? false)
+                    {
+                        <p class="lead">Hi <strong>@User.Identity!.Name</strong>, pick what you want to work on:</p>
+
+                        <div class="row gy-2 gx-2">
+                            <authorize policy="Products.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Products" asp-action="Index" class="erp-tile tile-products w-100 d-block">
+                                        📦 Products
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Sales.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Sales" asp-action="Index" class="erp-tile tile-sales w-100 d-block">
+                                        💸 Sales
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Purchases.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Purchases" asp-action="Index" class="erp-tile tile-purchases w-100 d-block">
+                                        🛒 Purchases
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Customers.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Customers" asp-action="Index" class="erp-tile tile-customers w-100 d-block">
+                                        👥 Customers
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Suppliers.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Suppliers" asp-action="Index" class="erp-tile tile-suppliers w-100 d-block">
+                                        🚚 Suppliers
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Employees.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Employees" asp-action="Index" class="erp-tile tile-employees w-100 d-block">
+                                        🧑‍💼 Employees
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Reports.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Reports" asp-action="Index" class="erp-tile tile-reports w-100 d-block">
+                                        📈 Reports
+                                    </a>
+                                </div>
+                            </authorize>
+
+                            <authorize policy="Dashboard.Access">
+                                <div class="col-md-6 col-xl-4">
+                                    <a asp-controller="Home" asp-action="Dashboard" class="erp-tile tile-reports w-100 d-block">
+                                        🧭 Dashboard
+                                    </a>
+                                </div>
+                            </authorize>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="lead">Please login or register to continue.</p>
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary me-2">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-success">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-info-circle"></i> Tips
+                </div>
+                <div class="card-body bg-dark small">
+                    <ul class="mb-0">
+                        <li>الروابط تظهر حسب صلاحيتك فقط.</li>
+                        <li>لو شفت Access Denied، اطلب من الأدمن يضيف لك الدور المناسب أو البوليسي المناسب.</li>
+                        <li>الثيم الحالي: Bootswatch Cyborg (داكن).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
